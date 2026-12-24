@@ -5,8 +5,8 @@ export type Hour = 'giorno' | 'tramonto' | 'notte';
 const V = (r: number, g: number, b: number) => new THREE.Color(r, g, b);
 export const HOURS: Record<Hour, { sun: [number, number]; light: THREE.Color; power: number; amb: number; zen: THREE.Color; hor: THREE.Color; fog: THREE.Color; night: number; cloud: THREE.Color; exposure: number }> = {
   giorno: { sun: [215, 47], light: V(1, 0.93, 0.82), power: 5.0, amb: 0.5, zen: V(0.05, 0.19, 0.62), hor: V(0.36, 0.6, 0.95), fog: V(0.46, 0.62, 0.82), night: 0, cloud: V(1.25, 1.22, 1.2), exposure: 0.92 },
-  tramonto: { sun: [262, 13], light: V(1, 0.58, 0.28), power: 4.2, amb: 0.75, zen: V(0.09, 0.14, 0.34), hor: V(0.95, 0.5, 0.25), fog: V(0.66, 0.44, 0.36), night: 0.35, cloud: V(1.3, 0.72, 0.5), exposure: 0.9 },
-  notte: { sun: [140, 42], light: V(0.45, 0.6, 1), power: 0.42, amb: 0.34, zen: V(0.006, 0.01, 0.028), hor: V(0.045, 0.05, 0.085), fog: V(0.028, 0.034, 0.058), night: 1, cloud: V(0.05, 0.055, 0.08), exposure: 1.25 },
+  tramonto: { sun: [262, 13], light: V(1, 0.58, 0.28), power: 7.5, amb: 0.42, zen: V(0.08, 0.15, 0.42), hor: V(1.0, 0.52, 0.24), fog: V(0.6, 0.42, 0.38), night: 0.35, cloud: V(1.3, 0.72, 0.5), exposure: 0.9 },
+  notte: { sun: [140, 42], light: V(0.45, 0.6, 1), power: 0.75, amb: 0.7, zen: V(0.006, 0.01, 0.028), hor: V(0.045, 0.05, 0.085), fog: V(0.028, 0.034, 0.058), night: 1, cloud: V(0.05, 0.055, 0.08), exposure: 1.25 },
 };
 
 export class SkyDome {

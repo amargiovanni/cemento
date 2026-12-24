@@ -4,6 +4,7 @@ import { PourMask } from '../src/world/mask';
 import { grade } from '../src/game/catalog';
 import { cellsFor, listSaves, parseSave, writeSave, type Op } from '../src/game/ops';
 import { Newsroom } from '../src/game/news';
+import { detect } from '../src/ui/install';
 
 const now = { mat: 1, now: 10 };
 const store = (over: Partial<Storage> = {}) => {
@@ -78,7 +79,7 @@ describe('maschera di colata', () => {
     const m = new PourMask(8, 16);
     expect(m.natureLeft).toBe(0);
     m.setLand(new Uint8Array(16).fill(2));
-    expect(m.landCovered).toBe(0);
+    expect(m.landCovered).toBe(1); // nessuna terra: niente da coprire
   });
   it('sposta indietro gli istanti senza andare sotto zero', () => {
     const m = new PourMask(8, 16);
@@ -86,6 +87,18 @@ describe('maschera di colata', () => {
     const k = (8 * 16 + 8) * 4;
     expect((m.data[k + 2] * 256 + m.data[k + 3]) / 16).toBeCloseTo(60, 1);
     m.rebase(1000); expect(m.data[k + 2] + m.data[k + 3]).toBe(0);
+  });
+});
+
+describe('installazione', () => {
+  it('riconosce il dispositivo', () => {
+    const ios = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Version/19.0 Mobile/15E148 Safari/604.1';
+    expect(detect(ios, 5)).toBe('ios-safari');
+    expect(detect(ios.replace('Version/19.0', 'CriOS/140.0'), 5)).toBe('ios-altro');
+    const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/19.0 Safari/605.1.15';
+    expect(detect(mac, 0)).toBe('mac-safari'); expect(detect(mac, 5)).toBe('ios-safari');
+    expect(detect('Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36', 5)).toBe('android');
+    expect(detect('Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/140 Safari/537.36')).toBe('computer');
   });
 });
 

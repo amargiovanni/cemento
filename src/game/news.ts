@@ -26,7 +26,7 @@ const BY_BUILD: Record<BuildId, string[]> = {
 const SPECIAL = {
   water: 'Bandiera grigia a {l}: il mare ora è praticabile anche in scarpe antinfortunistiche.',
   half: 'Metà della natura di {l} è risolta. L’altra metà ha chiesto un preventivo.',
-  done: 'STORICO: {l} dichiarata ufficialmente patrimonio dell’edilizia. Natura residua: non pervenuta.',
+  done: 'STORICO: {l} è ufficialmente patrimonio dell’edilizia. Natura residua: non pervenuta.',
 };
 
 export class Newsroom {

@@ -60,7 +60,7 @@ let mode: Mode = 'globe', world: World | null = null, hud: Hud | null = null;
 
 // ————————————————— mappamondo —————————————————
 let picked: Place | null = null;
-const input = h('input', { type: 'search', placeholder: 'Città o paesino da cementificare', 'aria-label': 'Città o paesino da cementificare', autocomplete: 'off', enterkeyhint: 'search', maxlength: 80 });
+const input = h('input', { type: 'search', placeholder: small ? 'Città o paesino' : 'Città o paesino da cementificare', 'aria-label': 'Città o paesino da cementificare', autocomplete: 'off', enterkeyhint: 'search', maxlength: 80 });
 const results = h('div', { class: 'slab results', hidden: true, role: 'status' }), chips = h('div', { class: 'chips' }), pickCard = h('div', { class: 'slab pick', hidden: true });
 const go = h('button', { class: 'btn go', type: 'submit' }, 'Trova');
 const form = h('form', { class: 'slab search', role: 'search' }, input, go);
@@ -96,6 +96,7 @@ function showPick(p: Place, title: string) {
   pickCard.hidden = false; return h2;
 }
 async function pickOnGlobe(lon: number, lat: number) {
+  install.yield();
   const p: Place = { name: 'Lotto senza nome', detail: '', lon, lat }, t = showPick(p, 'Leggo la targa…');
   const n = await nameOf(lon, lat); if (picked !== p) return;
   p.name = n ?? p.name; t.textContent = p.name;
@@ -274,7 +275,7 @@ function inspect() {
     const a = h('a', { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); sound.fanfare();
   });
   link.addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); link.textContent = 'Link copiato'; } catch { link.textContent = 'Copia l’indirizzo dalla barra'; } });
-  const d = h('dialog', { class: 'slab', 'aria-label': 'Collaudo' }, h('div', { class: 'sheet' }, h('h2', {}, `${place} è stata collaudata`), h('p', {}, `${area(s.m2)} di cemento, ${int(s.trees)} alberi risolti. Trascina per ricordare com’era prima.`), ba,
+  const d = h('dialog', { class: 'slab', 'aria-label': 'Collaudo' }, h('div', { class: 'sheet' }, h('h2', {}, `Collaudo superato: ${place}`), h('p', {}, `${area(s.m2)} di cemento, ${int(s.trees)} alberi risolti. Trascina per ricordare com’era prima.`), ba,
     h('div', { class: 'sign' }, h('label', {}, 'Certificato intestato al Geom.', name), get, link, h('button', { class: 'btn flat', onclick: (() => d.close()) as EventListener }, 'Torna in cantiere'))));
   d.addEventListener('close', () => { d.remove(); last = performance.now(); }); ui.append(d); d.showModal(); sound.fanfare();
 }
@@ -282,7 +283,7 @@ function inspect() {
 // ————————————————— ciclo —————————————————
 /** In sviluppo, ?lento: tempo reale anche senza GPU (per le prove automatiche). */
 const MAX_DT = import.meta.env.DEV && new URLSearchParams(location.search).has('lento') ? 2 : 0.05;
-let last = performance.now(), slow = 0, frames = 0, statsAt = 0;
+let shadowTick = 0, last = performance.now(), slow = 0, frames = 0, statsAt = 0;
 let paused = false;
 function frame(now: number) { requestAnimationFrame(frame); if (!paused) tick(now); }
 function tick(now: number) {
@@ -296,8 +297,9 @@ function tick(now: number) {
     sound.ambient(world.mask.natureLeft, world.hour === 'notte');
     if (hud && now > newsAt && ops.length) { hud.news(press.next()); newsAt = now + 32000; }
     // se la macchina arranca si rinuncia a qualche pixel, non alla fluidità
-    if (raw < 0.5 && MAX_DT < 1) { slow += raw; if (++frames === 50) { if (slow / frames > 0.036 && quality > 0.5) { quality *= 0.82; resize(); } slow = frames = 0; } }
+    if (raw < 0.5 && MAX_DT < 1) { slow += raw; if (++frames === 50) { if (slow / frames > 0.036 && quality > 0.5) { quality *= 0.82; resize(); renderer.shadowMap.autoUpdate = quality > 0.7; } slow = frames = 0; } }
   } else { globe.update(dt, asp); bloom.strength = 0.35; }
+  if (!renderer.shadowMap.autoUpdate) renderer.shadowMap.needsUpdate = ++shadowTick % 3 === 0;
   composer.render(dt);
 }
 requestAnimationFrame(frame);

@@ -31,7 +31,7 @@ export async function drawCertificate(d: CertData): Promise<HTMLCanvasElement> {
   x.strokeStyle = '#1b2f7a'; x.lineWidth = 3.5; x.lineCap = 'round'; x.beginPath(); x.moveTo(1000, 1010); x.bezierCurveTo(1030, 930, 1060, 950, 1035, 1010); x.bezierCurveTo(1020, 1050, 1075, 985, 1090, 985); x.bezierCurveTo(1105, 985, 1080, 1020, 1105, 1010); x.bezierCurveTo(1140, 995, 1130, 975, 1150, 995); x.bezierCurveTo(1170, 1015, 1190, 970, 1205, 1000); x.bezierCurveTo(1220, 1020, 1260, 990, 1290, 1002); x.moveTo(1010, 1030); x.quadraticCurveTo(1150, 1012, 1280, 1026); x.stroke();
   text('Il Direttore dei Lavori', 1145, 1056, '400 20px Barlow', '#55534e');
   // timbro
-  x.save(); x.translate(1420, 988); x.rotate(-0.2); x.globalAlpha = 0.82; x.strokeStyle = x.fillStyle = '#b3240f'; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 84, 0, 7); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 58, 0, 7); x.stroke();
+  x.save(); x.translate(1428, 1000); x.scale(0.86, 0.86); x.rotate(-0.2); x.globalAlpha = 0.82; x.strokeStyle = x.fillStyle = '#b3240f'; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 84, 0, 7); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 58, 0, 7); x.stroke();
   x.font = '600 19px "Barlow Condensed"'; x.textAlign = 'center'; const ring = 'UFFICIO TECNICO DEL GRIGIO · UFFICIO TECNICO DEL GRIGIO · '; for (let i = 0; i < ring.length; i++) { x.save(); x.rotate((i / ring.length) * Math.PI * 2); x.fillText(ring[i], 0, -65); x.restore(); }
   x.font = '700 32px "Barlow Condensed"'; x.fillText('COLLAUDATO', 0, 2, 108); x.font = '600 18px "Barlow Condensed"'; x.fillText('niente cresce più', 0, 25, 100); x.restore();
   return c;

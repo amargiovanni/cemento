@@ -44,5 +44,6 @@ export function installPanel(phone: boolean) {
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ready = e as InstallEvent; render(); });
   addEventListener('appinstalled', close);
   render();
-  return { card, link, pause(p: boolean) { paused = p; render(); } };
+  return { card, link, /** Il giocatore ha già scelto un punto: l'invito si fa da parte, ma tornerà. */
+    yield() { open = false; render(); }, pause(p: boolean) { paused = p; render(); } };
 }

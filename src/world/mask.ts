@@ -45,7 +45,7 @@ export class PourMask {
   get coveredM2() { return this.covered * this.texel ** 2; }
   /** Frazione di natura originaria ancora viva. Dove non ce n'era, il lavoro è già finito: 0. */
   get natureLeft() { return this.natureTotal ? 1 - this.natureCovered / this.natureTotal : 0; }
-  get landCovered() { const l = this.landTexels; return l ? (this.covered - this.waterCovered) / l : 0; }
+  get landCovered() { const l = this.landTexels; return l > 0 ? (this.covered - this.waterCovered) / l : 1; }
 
   toTexel(v: number) { return (v + this.half) / this.texel; }
   toWorld(i: number) { return (i + 0.5) * this.texel - this.half; }
@@ -59,6 +59,13 @@ export class PourMask {
     const i = Math.floor(this.toTexel(x)) >> NATURE_SHIFT, j = Math.floor(this.toTexel(z)) >> NATURE_SHIFT;
     if (i < 0 || j < 0 || i >= this.natureSize || j >= this.natureSize) return 0;
     return this.land[j * this.natureSize + i];
+  }
+
+  /** Quota d'acqua interpolata: la riva viene curva, non a gradini. */
+  private wet(x: number, z: number) {
+    const n = this.natureSize, u = clamp(this.toTexel(x) / (1 << NATURE_SHIFT) - 0.5, 0, n - 1.001), v = clamp(this.toTexel(z) / (1 << NATURE_SHIFT) - 0.5, 0, n - 1.001);
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, w = (p: number, q: number) => (this.land[q * n + p] === 2 ? 1 : 0);
+    return (w(i, j) * (1 - a) + w(i + 1, j) * a) * (1 - b) + (w(i, j + 1) * (1 - a) + w(i + 1, j + 1) * a) * b;
   }
 
   reset() {
@@ -98,7 +105,7 @@ export class PourMask {
   /** Tutto il cantiere: la terraferma, oppure l'acqua. */
   all(x: number, z: number, what: 'land' | 'water', o: PourOpts): PourResult {
     const h = this.half;
-    return this.fill(-h, -h, h, h, x, z, o, (px, pz) => (this.landAt(px, pz) === 2) === (what === 'water'));
+    return this.fill(-h, -h, h, h, x, z, o, (px, pz) => this.wet(px, pz) >= 0.5 === (what === 'water'));
   }
 
   /** Segna come demolito il punto (centro di un edificio). */

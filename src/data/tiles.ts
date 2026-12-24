@@ -1,7 +1,7 @@
 /** Scaricamento tile con coda, ritentativi e tolleranza ai buchi: una tile che manca non ferma il cantiere. */
 const env = import.meta.env;
 export const IMAGERY_URL: string = env.VITE_IMAGERY_URL
-  || 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  || 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
 export const IMAGERY_CREDIT: string = env.VITE_IMAGERY_CREDIT || 'Esri, Maxar, Earthstar Geographics, GIS User Community';
 const TERRAIN_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
@@ -33,7 +33,7 @@ const fill = (u: string, z: number, x: number, y: number) =>
 
 function image(url: string, raw: boolean, signal?: AbortSignal): Promise<ImageBitmap | null> {
   return slot(async () => {
-    const r = await fetchRetry(url, signal);
+    const r = await fetchRetry(url, signal, 2);
     if (!r) return null;
     try {
       const b = await r.blob();

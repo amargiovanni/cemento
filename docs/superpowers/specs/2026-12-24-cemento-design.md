@@ -32,4 +32,5 @@ Multiplayer, 3D fotografico di Google, camminata a livello strada, economia di g
 ## Scelte del costruttore
 - Area giocabile: 16×16 tile z17 (circa 3,6 km di lato in Italia), con paesaggio non giocabile attorno.
 - Maschera di colata 2048² letta dagli shader: terreno, edifici e alberi reagiscono alla stessa sorgente.
+- App installabile (richiesta in corso d’opera): istruzioni per dispositivo in primo piano alla prima apertura.
 - Partita salvata come elenco di operazioni riproducibili: annulla = rigioca senza l'ultima.

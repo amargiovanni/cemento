@@ -236,7 +236,9 @@ export class Globe {
     cam.aspect = aspect; cam.near = this.alt * 0.3; cam.far = this.alt * back + 70;
     // su schermi larghi il globo si fa da parte per il titolo, e torna al centro quando ci si avvicina
     this.shift = lerp(this.shift, aspect > 1.2 && !dv ? 0.15 * smooth((this.alt - 0.4) / 1.2) : 0, 1 - Math.exp(-dt * 3));
-    if (this.shift > 0.001) cam.setViewOffset(1000 * aspect, 1000, -this.shift * 1000 * aspect, 0, 1000 * aspect, 1000); else cam.clearViewOffset();
+    // in verticale invece sale, sopra la scheda di ricerca
+    const up = aspect < 1 && !dv ? 0.17 * smooth((this.alt - 0.4) / 1.2) : 0;
+    if (this.shift > 0.001 || up > 0.001) cam.setViewOffset(1000 * aspect, 1000, -this.shift * 1000 * aspect, up * 1000, 1000 * aspect, 1000); else cam.clearViewOffset();
     cam.updateProjectionMatrix();
 
     const want = this.sunTarget ?? toVec(this.lon - 48, 16).normalize();
